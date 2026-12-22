@@ -20,11 +20,24 @@ import { supabase } from "../supabase";
 import "./Dashboard.css";
 import Analytics from "../Analytics";
 
-const money = (value) =>
-  `₹${Number(value || 0).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+const currencyOptions = {
+  INR: { locale: "en-IN", symbol: "₹" },
+  USD: { locale: "en-US", symbol: "$" },
+  EUR: { locale: "de-DE", symbol: "€" },
+  GBP: { locale: "en-GB", symbol: "£" },
+};
+
+const money = (value, currency = "INR") => {
+  const selectedCurrency = currencyOptions[currency] || currencyOptions.INR;
+
+  return `${selectedCurrency.symbol}${Number(value || 0).toLocaleString(
+    selectedCurrency.locale,
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  )}`;
+};
 
 export default function Dashboard({
   activePage: pageProp,
@@ -32,6 +45,9 @@ export default function Dashboard({
   handleLogout: logoutProp,
 }) {
   const [localPage, setLocalPage] = useState(pageProp || "Dashboard");
+  const [currency, setCurrency] = useState(
+  localStorage.getItem("currency") || "INR"
+);
   const activePage = pageProp || localPage;
   const setActivePage = setPageProp || setLocalPage;
 
@@ -668,7 +684,39 @@ const navItems = [
 
         {/* Dashboard */}
         {activePage === "Dashboard" && (
-          <>
+          <>{/* Monthly Summary */}
+<section className="monthly-summary">
+  <div className="monthly-summary-header">
+    <div>
+      <h2>Monthly Summary</h2>
+      <p>
+        {new Date().toLocaleDateString("en-IN", {
+          month: "long",
+          year: "numeric",
+        })}
+      </p>
+    </div>
+    <Sparkles size={22} color="#6366f1" />
+  </div>
+
+  <div className="monthly-summary-grid">
+    <div className="monthly-summary-item income">
+      <span>Monthly Income</span>
+      <h3>
+        {incomeLoading ? "Loading..." : money(totalIncome, currency)}
+      </h3>
+      <p>Money received this month</p>
+    </div>
+
+    <div className="monthly-summary-item expenses">
+      <span>Monthly Expenses</span>
+      <h3>
+        {loading ? "Loading..." :money(totalExpenses, currency)}
+      </h3>
+      <p>Money spent this month</p>
+    </div>
+  </div>
+</section>done
             <section className="dashboard-cards">
               <div className="dashboard-card">
                 <p>Available Balance</p>
@@ -676,7 +724,7 @@ const navItems = [
                 <h2>
                   {incomeLoading || loading
                     ? "Loading..."
-                    : money(availableBalance)}
+                    : money(availableBalance, currency)}
                 </h2>
 
                 <span>
@@ -718,6 +766,7 @@ const navItems = [
               setSearchTerm={setSearchTerm}
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
+              currency={currency}
               handleDeleteExpense={handleDeleteExpense}
             />
 
@@ -759,7 +808,7 @@ const navItems = [
                       </div>
 
                       <div className="expense-item-actions">
-                        <strong>{money(item.amount)}</strong>
+                        <strong>{money(item.amount, currency)}</strong>
                       </div>
                     </div>
                   ))}
@@ -869,7 +918,7 @@ const navItems = [
 )}
 
 {/* Analytics Page */}
-{activePage === "Analytics" && <Analytics />}done
+{activePage === "Analytics" && <Analytics currency={currency} />}done
 
         {/* AI Assistant Page */}
         {activePage === "AI Assistant" && (
@@ -960,8 +1009,41 @@ const navItems = [
         {activePage === "Settings" && (
           <section className="dashboard-empty">
             <h2>Settings</h2>
+            <div style={{ marginTop: "20px", textAlign: "left" }}>
+  <label
+    htmlFor="currency-select"
+    style={{
+      display: "block",
+      marginBottom: "10px",
+      fontWeight: "600",
+    }}
+  >
+    Select Currency
+  </label>
+
+  <select
+    id="currency-select"
+    value={currency}
+    onChange={(e) => {
+      const selectedCurrency = e.target.value;
+      setCurrency(selectedCurrency);
+      localStorage.setItem("currency", selectedCurrency);
+    }}
+    style={{
+      padding: "10px",
+      borderRadius: "8px",
+      border: "1px solid #d1d5db",
+      minWidth: "200px",
+    }}
+  >
+    <option value="INR">₹ Indian Rupee (INR)</option>
+    <option value="USD">$ US Dollar (USD)</option>
+    <option value="EUR">€ Euro (EUR)</option>
+    <option value="GBP">£ British Pound (GBP)</option>
+  </select>
+</div>
             <p>
-              Account settings will be added in a future step.
+              Customize your SpendWise preferences.
             </p>
           </section>
         )}
@@ -1130,6 +1212,7 @@ function ExpenseList({
   setSearchTerm,
   selectedCategory,
   setSelectedCategory,
+   currency,
   handleDeleteExpense,
 }) {
   return (
@@ -1213,7 +1296,7 @@ function ExpenseList({
               </div>
 
               <div className="expense-item-actions">
-                <strong>-{money(expense.amount)}</strong>
+                <strong>-{money(expense.amount, currency)}</strong>
 
                 <button
                   type="button"

@@ -291,21 +291,8 @@ button {
 }
 
 .dashboard-welcome p {
-  max-width: 470px;
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.dashboard-welcome > svg {
-  flex-shrink: 0;
   opacity: 0.9;
 }
-
-/* =========================
-   KPI CARDS
-========================= */
 
 .dashboard-cards {
   display: grid;
@@ -337,7 +324,7 @@ button {
 
 .dashboard-card h2 {
   margin: 0 0 12px;
-  color: var(--text);
+  color: #111827;
   font-size: 25px;
   font-weight: 800;
   letter-spacing: -0.5px;
@@ -889,4 +876,92 @@ button {
   .sw-income-summary {
     grid-template-columns: 1fr;
   }
+}
+/* Monthly Summary */
+.monthly-summary {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.monthly-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.monthly-summary-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.monthly-summary-header p {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 5px 0 0;
+}
+
+.monthly-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.monthly-summary-item {
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+}
+
+.monthly-summary-item.income {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.monthly-summary-item.expenses {
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.monthly-summary-item span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.monthly-summary-item h3 {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+
+.monthly-summary-item.income h3 {
+  color: #16a34a;
+}
+
+.monthly-summary-item.expenses h3 {
+  color: #ea580c;
+}
+
+.monthly-summary-item p {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .monthly-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.analytics-metric-value {
+  color: #111827 !important;
+  opacity: 1 !important;
+  filter: none !important;
 }
